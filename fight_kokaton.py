@@ -165,6 +165,7 @@ def main():
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     bomb = Bomb((255, 0, 0), 10)
     beam = None  # ゲーム初期化時にはビームは存在しない
+    beams = []  # ビームを格納するリスト
     clock = pg.time.Clock()
     tmr = 0
     score=Score()
@@ -174,7 +175,10 @@ def main():
                 return
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
                 # スペースキー押下でBeamクラスのインスタンス生成
-                beam = Beam(bird)   
+                beam = Beam(bird)
+                beams.append(beam)
+            
+                   
 
         screen.blit(bg_img, [0, 0])
         for bomb in bombs:
@@ -190,18 +194,27 @@ def main():
                     return
         for b, bomb in enumerate(bombs):
             if bomb is not None:
-                if beam is not None:
-                    if beam.rct.colliderect(bomb.rct):
-                        # ビームと爆弾の衝突判定
-                        beam, bombs[b]  = None, None
-                        score.score+=1
-                        bird.change_img(6, screen)  # こうかとん画像を変更
+                for i,beam in enumerate(beams):
+                    if beam is not None:
+                        if beam.rct.colliderect(bomb.rct):
+                            # ビームと爆弾の衝突判定
+                            beams[i], bombs[b]  = None, None
+                            score.score+=1
+                            bird.change_img(6, screen)  # こうかとん画像を変更
         bombs = [bomb for bomb in bombs if bomb is not None]
+        beams = [b for b in beams if b is not None]
+        for i,beam in enumerate(beams):
+            if not check_bound(beam.rct) == (True, True):
+                beams[i] = None
+                  
+        beams = [b for b in beams if b is not None] 
+
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
-        if beam is not None:
-            beam.update(screen)
+        for beam in beams:  # ビームが存在する場合のみupdateを呼び出す
+            if beam is not None:
+                beam.update(screen)
         for bomb in bombs:  # ビームが存在する場合のみupdateを呼び出す
             if bomb is not None:
                 bomb.update(screen)
