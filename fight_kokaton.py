@@ -142,6 +142,21 @@ class Bomb:
         screen.blit(self.img, self.rct)
 
 
+class Score:
+    def __init__(self):
+        self.fonto = pg.font.SysFont("hgp創英角ﾎﾟｯﾌﾟ体", 30)
+        self.score=0
+        self.img = self.fonto.render(f"スコア:{self.score}", 0, (0,0,255))
+        
+    def update(self, screen: pg.Surface):
+        self.img = self.fonto.render(f"スコア:{self.score}", 0, (0,0,255))
+        screen.blit(self.img, [100,HEIGHT-50])
+    
+        
+        
+        
+        
+
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
@@ -152,13 +167,15 @@ def main():
     beam = None  # ゲーム初期化時にはビームは存在しない
     clock = pg.time.Clock()
     tmr = 0
+    score=Score()
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT:
                 return
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
                 # スペースキー押下でBeamクラスのインスタンス生成
-                beam = Beam(bird)            
+                beam = Beam(bird)   
+
         screen.blit(bg_img, [0, 0])
         for bomb in bombs:
             if bomb is not None:
@@ -176,9 +193,10 @@ def main():
                 if beam is not None:
                     if beam.rct.colliderect(bomb.rct):
                         # ビームと爆弾の衝突判定
-                        beam, bomb  = None, None
+                        beam, bombs[b]  = None, None
+                        score.score+=1
                         bird.change_img(6, screen)  # こうかとん画像を変更
-                    bombs = [bomb for bomb in bombs if bomb is not None]
+        bombs = [bomb for bomb in bombs if bomb is not None]
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
@@ -187,6 +205,7 @@ def main():
         for bomb in bombs:  # ビームが存在する場合のみupdateを呼び出す
             if bomb is not None:
                 bomb.update(screen)
+        score.update(screen)
         pg.display.update()
         tmr += 1
         clock.tick(50)
